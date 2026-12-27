@@ -1,4 +1,4 @@
-# VS Youtube Video Donusturucu kaldirma
+﻿# VS Youtube Video Donusturucu kaldirma
 # Kullanim: powershell -ExecutionPolicy Bypass -File kaldir.ps1
 $ErrorActionPreference = "Continue"
 

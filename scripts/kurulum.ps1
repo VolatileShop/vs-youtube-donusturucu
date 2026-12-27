@@ -1,4 +1,4 @@
-# VS Youtube Video Donusturucu kurulumu
+﻿# VS Youtube Video Donusturucu kurulumu
 # - Yerel yardimci uygulamayi kurar (host + yt-dlp + ffmpeg)
 # - Chrome native messaging kaydini yapar
 # - Eklentiyi Chrome'a otomatik kurar (guncelleme kaynagi GitHub Pages)

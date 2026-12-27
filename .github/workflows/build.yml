@@ -60,6 +60,7 @@ jobs:
           New-Item -ItemType Directory -Force build\package\host, build\package\scripts, build\pages | Out-Null
           Copy-Item dist\vs-yt-host\* build\package\host\ -Recurse -Force
           Copy-Item build\yt-dlp.exe, build\ffmpeg.exe build\package\host\
+          Copy-Item scripts\KURULUM.bat, scripts\KALDIR.bat build\package\
           Copy-Item scripts\kurulum.ps1, scripts\kaldir.ps1 build\package\scripts\
           Compress-Archive -Path build\package\* -DestinationPath build\VS-Youtube-Donusturucu.zip -Force
 
