@@ -1,0 +1,102 @@
+name: Derle ve Yayinla
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python paketlerini kur
+        run: pip install pyinstaller cryptography
+
+      - name: yt-dlp indir
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile build\yt-dlp.exe -UseBasicParsing
+
+      - name: ffmpeg indir
+        run: |
+          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile build\ffmpeg.zip -UseBasicParsing
+          Expand-Archive -Path build\ffmpeg.zip -DestinationPath build\ffmpeg -Force
+          Copy-Item (Get-ChildItem build\ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName build\ffmpeg.exe
+
+      - name: Yardimci uygulamayi derle
+        run: pyinstaller --clean --noconfirm host.spec
+
+      - name: Imzalama anahtarini hazirla
+        env:
+          CRX_PRIVATE_KEY: ${{ secrets.CRX_PRIVATE_KEY }}
+        run: |
+          if ([string]::IsNullOrEmpty($env:CRX_PRIVATE_KEY)) { throw "CRX_PRIVATE_KEY secret tanimli degil." }
+          $env:CRX_PRIVATE_KEY | Out-File -FilePath build\extension.pem -Encoding ascii -NoNewline:$false
+
+      - name: CRX paketle ve kimligi dogrula
+        run: |
+          $id = python scripts\pack_crx.py --extension extension --key build\extension.pem --out build\extension.crx
+          Write-Host "Eklenti kimligi: $id"
+          if ($id -ne "bomifdmlfmgpddmhhdngdagidodoaccp") { throw "Eklenti kimligi beklenenden farkli: $id" }
+
+      - name: Sürümü oku
+        id: ver
+        run: |
+          $m = Get-Content extension\manifest.json -Raw | ConvertFrom-Json
+          echo "version=$($m.version)" >> $env:GITHUB_OUTPUT
+
+      - name: Kurulum paketini olustur
+        run: |
+          New-Item -ItemType Directory -Force build\package\host, build\package\scripts, build\pages | Out-Null
+          Copy-Item dist\vs-yt-host\* build\package\host\ -Recurse -Force
+          Copy-Item build\yt-dlp.exe, build\ffmpeg.exe build\package\host\
+          Copy-Item scripts\kurulum.ps1, scripts\kaldir.ps1 build\package\scripts\
+          Compress-Archive -Path build\package\* -DestinationPath build\VS-Youtube-Donusturucu.zip -Force
+
+      - name: updates.xml olustur
+        run: |
+          $v = "${{ steps.ver.outputs.version }}"
+          $xml = @"
+          <?xml version='1.0' encoding='UTF-8'?>
+          <gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
+            <app appid='bomifdmlfmgpddmhhdngdagidodoaccp'>
+              <updatecheck codebase='https://volatileshop.github.io/vs-youtube-donusturucu/extension.crx' version='$v' status='ok'/>
+            </app>
+          </gupdate>
+          "@
+          $xml | Out-File -FilePath build\pages\updates.xml -Encoding utf8 -Force
+          Copy-Item build\extension.crx build\pages\extension.crx
+
+      - name: Derleme artefakti yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: VS-Youtube-Donusturucu
+          path: |
+            build/VS-Youtube-Donusturucu.zip
+            build/extension.crx
+
+      - name: Release'e ekle (v* etiketlerinde)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/VS-Youtube-Donusturucu.zip
+          generate_release_notes: true
+
+      - name: GitHub Pages'e yayinla (v* etiketlerinde)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: build/pages
+          force_orphan: true

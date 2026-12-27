@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { box-sizing: border-box; font-family: "Roboto", "Segoe UI", Arial, sans-serif; }
+    body { width: 300px; margin: 0; background: #1f1f1f; color: #fff; font-size: 13px; }
+    .head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #161616; border-bottom: 1px solid #2e2e2e; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff0033; }
+    .head b { font-size: 14px; }
+    .body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+    label.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    select { background: #161616; color: #eee; border: 1px solid #3d3d3d; border-radius: 8px; padding: 6px 8px; font-size: 13px; outline: none; }
+    .hint { color: #999; font-size: 11px; line-height: 1.5; }
+    .ver { color: #777; font-size: 11px; text-align: center; padding: 0 0 10px; }
+    a { color: #ff6b8a; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="head"><span class="dot"></span><b>VS Youtube Video Dönüştürücü</b></div>
+  <div class="body">
+    <label class="row">
+      <span>Video açılınca bağlantıyı otomatik kopyala</span>
+      <input type="checkbox" id="autoCopy">
+    </label>
+    <label class="row">
+      <span>Video açılınca paneli otomatik aç</span>
+      <input type="checkbox" id="autoPanel">
+    </label>
+    <label class="row">
+      <span>Varsayılan biçim</span>
+      <select id="defaultFormat">
+        <option value="mp4">MP4 Video</option>
+        <option value="mp3">MP3 Ses</option>
+      </select>
+    </label>
+    <label class="row">
+      <span>Varsayılan kalite</span>
+      <select id="defaultQuality">
+        <option value="2160">2160p 4K</option>
+        <option value="1440">1440p 2K</option>
+        <option value="1080">1080p HD</option>
+        <option value="720">720p HD</option>
+        <option value="480">480p</option>
+        <option value="360">360p</option>
+      </select>
+    </label>
+    <div class="hint">
+      İndirilen dosyalar <b>İndirilenler</b> klasörüne kaydedilir.
+      İndirme, bilgisayardaki VS yardımcı uygulaması tarafından yapılır.
+    </div>
+  </div>
+  <div class="ver" id="ver"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

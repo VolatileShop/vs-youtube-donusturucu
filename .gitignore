@@ -1,0 +1,12 @@
+# Derleme ciktilari
+dist/
+build/
+*.pyc
+__pycache__/
+
+# Imzalama anahtari (depoya girmez, GitHub Actions secret olarak tasınır)
+extension.pem
+pubkey.der
+extension_id.txt
+host/yt-dlp.exe
+host/ffmpeg.exe
