@@ -29,7 +29,7 @@ jobs:
 
       - name: ffmpeg indir
         run: |
-          Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile build\ffmpeg.zip -UseBasicParsing
+          Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/latest/download/ffmpeg-master-latest-win64-gpl.zip" -OutFile build\ffmpeg.zip -UseBasicParsing
           Expand-Archive -Path build\ffmpeg.zip -DestinationPath build\ffmpeg -Force
           Copy-Item (Get-ChildItem build\ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName build\ffmpeg.exe
 
