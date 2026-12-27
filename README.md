@@ -17,7 +17,8 @@ Hiçbir sunucu kullanılmaz; video doğrudan YouTube'dan sizin bilgisayarınıza
 2. Çıkarttığınız klasördeki **`KURULUM.bat`** dosyasına **çift tıklayın** — yönetici izni gerekmez, kurulum otomatik tamamlanır ve Chrome'da `chrome://extensions` sayfası açılır.
 3. Açılan sayfada **tek seferlik** bu adımları yapın:
    - Sağ üstteki **Geliştirici modu** anahtarını açın
-   - **Paketlenmemiş öğe yükle** düğmesine tıklayıp şu klasörü seçin: `%LOCALAPPDATA%\VS Youtube Donusturucu\extension`
+   - **Paketlenmemiş öğe yükle** düğmesine tıklayın; açılan pencereye kurulumun panoya kopyaladığı yolu yapıştırın: `%LOCALAPPDATA%\VS Youtube Donusturucu\extension`
+   - **Dikkat:** İndirdiğiniz ZIP'in içindeki `extension` klasörünü **değil**, kurulum klasörünü seçin — otomatik güncellemeler o klasöre yapılır; ZIP klasörü seçilirse ya da silinirse eklenti bozulur.
 4. YouTube'da bir video açın — sağ altta **"VS İndir"** paneli çıkacak.
 
 **Güncellemeler:** Yerel yardımcı uygulama yeni sürümleri GitHub'dan otomatik indirir; eklenti güncellemesi Chrome'un bir sonraki açılışında devreye girer. Yardımcı uygulama güncellemesi için `KURULUM.bat`'ı tekrar çalıştırmak yeterli.

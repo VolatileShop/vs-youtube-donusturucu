@@ -96,7 +96,9 @@ New-Item -Path $nmKey -Force | Out-Null
 Set-ItemProperty -Path $nmKey -Name "(default)" -Value $manifestPath
 Write-Host "Chrome native messaging kaydi yapildi."
 
-# ---------- 3) chrome://extensions sayfasini ac ----------
+# ---------- 3) Klasoru panoya kopyala, Explorer'da ac ve chrome://extensions'i ac ----------
+try { Set-Clipboard -Value $extDir } catch { }
+try { Start-Process explorer.exe -ArgumentList "`"$extDir`"" } catch { }
 try {
     $chrome = @("C:\Program Files\Google\Chrome\Application\chrome.exe", "C:\Program Files (x86)\Google\Chrome\Application\chrome.exe") |
         Where-Object { Test-Path $_ } | Select-Object -First 1
@@ -112,8 +114,17 @@ Write-Host ""
 Write-Host "Son adim (tek seferlik, ~30 saniye): acilan Chrome sekmesinde:"
 Write-Host "  1. Sag ustteki 'Gelistirici modu' anahtarini ACIN"
 Write-Host "  2. 'Paketlenmemis oge yukle' dugmesine tiklayin"
-Write-Host "  3. Su klasoru secin:"
-Write-Host "     $extDir"
+Write-Host "  3. Acilan secme penceresinde ustteki yol cubuguna tiklayip"
+Write-Host "     (Ctrl+V ile) ASAGIDAKI klasor yolunu yapistirin ve Enter'a"
+Write-Host "     basip 'Klasor Sec' deyin:"
+Write-Host ""
+Write-Host "     >>> $extDir <<<"
+Write-Host ""
+Write-Host "     (Yol panoya kopyalandi; klasor Explorer penceresinde de acildi.)"
+Write-Host ""
+Write-Host "  DIKKAT: Indirdiginiz ZIP'in icindeki klasoru DEGIL, yukaridaki"
+Write-Host "  kurulu klasoru secin. Otomatik guncellemeler o klasore yapilir;"
+Write-Host "  ZIP klasoru secilirse ya da silinirse eklenti bozulur."
 Write-Host ""
 Write-Host "Sonrasinda YouTube'da bir video actiginizda sag altta"
 Write-Host "'VS Indir' paneli cikacak. Dosyalar Indirilenler'e kaydedilir."

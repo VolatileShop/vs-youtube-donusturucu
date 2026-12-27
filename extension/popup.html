@@ -3,54 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <style>
-    * { box-sizing: border-box; font-family: "Roboto", "Segoe UI", Arial, sans-serif; }
-    body { width: 300px; margin: 0; background: #1f1f1f; color: #fff; font-size: 13px; }
-    .head { display: flex; align-items: center; gap: 8px; padding: 12px 14px; background: #161616; border-bottom: 1px solid #2e2e2e; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #ff0033; }
-    .head b { font-size: 14px; }
-    .body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-    label.row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    select { background: #161616; color: #eee; border: 1px solid #3d3d3d; border-radius: 8px; padding: 6px 8px; font-size: 13px; outline: none; }
-    .hint { color: #999; font-size: 11px; line-height: 1.5; }
-    .ver { color: #777; font-size: 11px; text-align: center; padding: 0 0 10px; }
-    a { color: #ff6b8a; text-decoration: none; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Roboto", "Segoe UI", Arial, sans-serif; }
+    body { width: 330px; background: #141414; color: #fff; font-size: 13px; }
+
+    .head {
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      background: linear-gradient(135deg, #ff0033 0%, #c40028 100%);
+    }
+    .head img { width: 34px; height: 34px; border-radius: 8px; background: #fff; }
+    .head .t { flex: 1; font-size: 14px; font-weight: 700; line-height: 1.2; }
+    .head .ver {
+      background: rgba(255,255,255,.2); border-radius: 999px;
+      padding: 2px 8px; font-size: 10px; font-weight: 600;
+    }
+
+    .card { margin: 12px; background: #1f1f1f; border: 1px solid #2e2e2e; border-radius: 12px; overflow: hidden; }
+    .novideo { padding: 18px 16px; text-align: center; color: #999; font-size: 12.5px; line-height: 1.6; }
+    .novideo b { color: #ddd; }
+
+    .vbody { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .vtitle {
+      font-size: 12.5px; font-weight: 600; color: #eee;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; line-height: 1.4;
+    }
+    .formats { display: flex; gap: 8px; }
+    .fmt {
+      flex: 1; text-align: center; padding: 8px 0; border-radius: 9px;
+      border: 1px solid #3d3d3d; background: #161616; color: #ccc;
+      font-size: 12.5px; font-weight: 700; cursor: pointer; user-select: none;
+    }
+    .fmt.sel { background: #ff0033; border-color: #ff0033; color: #fff; }
+    select {
+      width: 100%; background: #161616; color: #eee; border: 1px solid #3d3d3d;
+      border-radius: 9px; padding: 8px 10px; font-size: 13px; outline: none;
+    }
+    .dl {
+      width: 100%; padding: 11px 0; border-radius: 10px; border: none;
+      background: linear-gradient(135deg, #ff0033, #d40030);
+      color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+      letter-spacing: .3px;
+    }
+    .dl:hover { filter: brightness(1.1); }
+    .dl:disabled { background: #333; cursor: default; }
+    .bar { height: 6px; background: #2e2e2e; border-radius: 4px; overflow: hidden; display: none; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, #ff0033, #ff6b8a); transition: width .25s; }
+    .st { font-size: 11.5px; color: #bbb; min-height: 15px; word-break: break-all; }
+    .st.okc { color: #7bd88f; } .st.err { color: #ff6b6b; }
+
+    .set {
+      margin: 0 12px 12px; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px;
+      overflow: hidden;
+    }
+    .set .sh {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; cursor: pointer; user-select: none;
+    }
+    .set .sh span { font-size: 12px; font-weight: 700; color: #ccc; letter-spacing: .3px; }
+    .set .sh .ar { color: #777; font-size: 11px; transition: transform .15s; }
+    .set.closed .sh .ar { transform: rotate(-90deg); }
+    .set .sb { padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 10px; }
+    .set.closed .sb { display: none; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #ccc; font-size: 12px; }
+    .row select { width: 110px; padding: 6px 8px; font-size: 12px; }
+    input[type="checkbox"] { accent-color: #ff0033; width: 16px; height: 16px; cursor: pointer; }
+    .foot { color: #666; font-size: 10.5px; text-align: center; padding: 0 0 10px; line-height: 1.5; }
+    .foot b { color: #888; }
   </style>
 </head>
 <body>
-  <div class="head"><span class="dot"></span><b>VS Youtube Video Dönüştürücü</b></div>
-  <div class="body">
-    <label class="row">
-      <span>Video açılınca bağlantıyı otomatik kopyala</span>
-      <input type="checkbox" id="autoCopy">
-    </label>
-    <label class="row">
-      <span>Video açılınca paneli otomatik aç</span>
-      <input type="checkbox" id="autoPanel">
-    </label>
-    <label class="row">
-      <span>Varsayılan biçim</span>
-      <select id="defaultFormat">
-        <option value="mp4">MP4 Video</option>
-        <option value="mp3">MP3 Ses</option>
-      </select>
-    </label>
-    <label class="row">
-      <span>Varsayılan kalite</span>
-      <select id="defaultQuality">
-        <option value="2160">2160p 4K</option>
-        <option value="1440">1440p 2K</option>
-        <option value="1080">1080p HD</option>
-        <option value="720">720p HD</option>
-        <option value="480">480p</option>
-        <option value="360">360p</option>
-      </select>
-    </label>
-    <div class="hint">
-      İndirilen dosyalar <b>İndirilenler</b> klasörüne kaydedilir.
-      İndirme, bilgisayardaki VS yardımcı uygulaması tarafından yapılır.
+  <div class="head">
+    <img src="icons/icon48.png" alt="">
+    <div class="t">VS Youtube<br>Video Dönüştürücü</div>
+    <span class="ver" id="ver"></span>
+  </div>
+
+  <div class="card">
+    <div class="novideo" id="noVideo">
+      YouTube videosu bulunamadı.<br>
+      <b>YouTube'da bir video açın</b> ve bu pencereyi tekrar açın.
+    </div>
+    <div class="vbody" id="videoUI" style="display:none">
+      <div class="vtitle" id="vtitle"></div>
+      <div class="formats">
+        <div class="fmt f-mp4">MP4 Video</div>
+        <div class="fmt f-mp3">MP3 Ses</div>
+      </div>
+      <div class="qwrap"><select id="qual"></select></div>
+      <button class="dl" id="dlBtn">⬇&nbsp; İNDİR</button>
+      <div class="bar" id="bar"><div></div></div>
+      <div class="st" id="st"></div>
     </div>
   </div>
-  <div class="ver" id="ver"></div>
+
+  <div class="set" id="setBox">
+    <div class="sh" id="setHead"><span>AYARLAR</span><span class="ar">▼</span></div>
+    <div class="sb">
+      <label class="row"><span>Video açılınca bağlantıyı kopyala</span><input type="checkbox" id="autoCopy"></label>
+      <label class="row"><span>Video açılınca paneli aç</span><input type="checkbox" id="autoPanel"></label>
+      <label class="row"><span>Varsayılan biçim</span>
+        <select id="defaultFormat"><option value="mp4">MP4</option><option value="mp3">MP3</option></select>
+      </label>
+      <label class="row"><span>Varsayılan kalite</span>
+        <select id="defaultQuality">
+          <option value="2160">2160p</option><option value="1440">1440p</option>
+          <option value="1080">1080p</option><option value="720">720p</option>
+          <option value="480">480p</option><option value="360">360p</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="foot">İndirilen dosyalar <b>İndirilenler</b> klasörüne kaydedilir.<br>İndirme yerel yardımcı uygulama ile yapılır.</div>
+
   <script src="popup.js"></script>
 </body>
 </html>

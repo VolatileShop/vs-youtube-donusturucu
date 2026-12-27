@@ -304,7 +304,39 @@
   }
 
   // Hosttan gelen mesajlar
-  chrome.runtime.onMessage.addListener((m) => {
+  chrome.runtime.onMessage.addListener((m, sender, sendResponse) => {
+    if (m.type === "get-status") {
+      sendResponse({
+        phase: state.phase,
+        pct: state.pct,
+        status: state.status,
+        rid: state.rid,
+        title: state.title || currentTitle(),
+        isWatch: !!currentVideo()
+      });
+      return;
+    }
+    if (m.type === "popup-download") {
+      const v = currentVideo();
+      if (!v) return;
+      state.format = m.format || state.format;
+      state.quality = m.quality || state.quality;
+      state.title = currentTitle();
+      state.rid = "r" + Date.now();
+      state.phase = "busy";
+      state.pct = 0;
+      state.status = "Başlatılıyor…";
+      state.open = true;
+      render();
+      chrome.runtime.sendMessage({
+        type: "download",
+        rid: state.rid,
+        url: v.url,
+        format: state.format,
+        quality: state.quality
+      });
+      return;
+    }
     if (!m.rid || m.rid !== state.rid) return;
     if (m.type === "status") {
       state.status = m.msg || "";
