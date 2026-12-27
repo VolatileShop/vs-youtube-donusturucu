@@ -5,6 +5,17 @@
 # Kullanim: powershell -ExecutionPolicy Bypass -File kurulum.ps1
 $ErrorActionPreference = "Stop"
 
+# ---------- 0) Yonetici izni (Chrome politikasi HKLM'e yazilir, admin sart) ----------
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+$principal = New-Object Security.Principal.WindowsPrincipal($identity)
+if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+    Write-Host "Yonetici izni isteniyor (UAC penceresinde Evet deyin)..."
+    Start-Process powershell -Verb RunAs -Wait -ArgumentList @(
+        "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`""
+    )
+    exit
+}
+
 $ExtId = "bomifdmlfmgpddmhhdngdagidodoaccp"
 $HostName = "com.volatileshop.vs_yt"
 $UpdateUrl = "https://volatileshop.github.io/vs-youtube-donusturucu/updates.xml"
@@ -63,10 +74,11 @@ Set-ItemProperty -Path $nmKey -Name "(default)" -Value $manifestPath
 Write-Host "Chrome native messaging kaydi yapildi."
 
 # ---------- 3) Eklenti politikasi (otomatik kurulum + otomatik guncelleme) ----------
-$policyKey = "HKCU:\Software\Policies\Google\Chrome\ExtensionInstallForcelist"
+# Not: Yeni Chrome surumleri HKCU politikalarini yok sayar; HKLM sarttir.
+$policyKey = "HKLM:\SOFTWARE\Policies\Google\Chrome\ExtensionInstallForcelist"
 New-Item -Path $policyKey -Force | Out-Null
 Set-ItemProperty -Path $policyKey -Name "1" -Value "$ExtId;$UpdateUrl" -Type String
-Write-Host "Eklenti Chrome'a otomatik kurulmak uzere ayarlandi."
+Write-Host "Eklenti Chrome'a otomatik kurulmak uzere ayarlandi (HKLM)."
 
 # ---------- Bitti ----------
 Write-Host ""
