@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VS Youtube Video Dönüştürücü",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "YouTube videolarını MP4 veya MP3 olarak kolayca indirin. Kalite seçimiyle tek tıkla indirme.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuS4JqdMZ5kZZ8SkipwqQ5ZaQJ/DjgfkTAZb42okdXtC1m1dcffy84ymGfxvOxjVzNn4BA7xhCLdqn0wfxmlT940ZeBr76+Lbg+fev06GzN9o+lUc2ahKVBOt26TeY/H0v/diQ7AId5Uz2NZNJv/1E1emhlc979Hg7Y19PlIW6DNCc8NXSL4qFxQw4+9x/Erq4NOQnwJbq/SXJHusi8qdP7X+I8OJJSpQ2hxIjYMhiLQGtnz2bbCTOpM6LBW/pl1zuDCXzZtxDwvIE72QMqgvvQ4qobZNenkO4+tBfy3WNyXVCxMUGGgR+9h486ABpLeHGINm4/iyJDftDza7qWyFqwIDAQAB",
   "update_url": "https://volatileshop.github.io/vs-youtube-donusturucu/updates.xml",

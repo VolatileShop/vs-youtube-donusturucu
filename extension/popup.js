@@ -11,22 +11,17 @@ let qual = "1080";
 const manifest = chrome.runtime.getManifest();
 $("ver").textContent = "v" + manifest.version;
 
-// --- ayarlar ---
-const defaults = { autoCopy: true, autoPanel: false, defaultFormat: "mp4", defaultQuality: "1080" };
+// --- ayarlar (bicim/kalite popup'ta secildikce kaydedilir) ---
+const defaults = { autoCopy: true, defaultFormat: "mp4", defaultQuality: "1080" };
 chrome.storage.sync.get(defaults).then((s) => {
   $("autoCopy").checked = s.autoCopy;
-  $("autoPanel").checked = s.autoPanel;
-  $("defaultFormat").value = s.defaultFormat;
-  $("defaultQuality").value = s.defaultQuality;
   fmt = s.defaultFormat;
   qual = s.defaultQuality;
+  $("qual").value = qual;
   syncFormat();
 });
 
 $("autoCopy").addEventListener("change", (e) => chrome.storage.sync.set({ autoCopy: e.target.checked }));
-$("autoPanel").addEventListener("change", (e) => chrome.storage.sync.set({ autoPanel: e.target.checked }));
-$("defaultFormat").addEventListener("change", (e) => chrome.storage.sync.set({ defaultFormat: e.target.value }));
-$("defaultQuality").addEventListener("change", (e) => chrome.storage.sync.set({ defaultQuality: e.target.value }));
 
 $("setHead").addEventListener("click", () => {
   const b = $("setBox");
@@ -51,13 +46,11 @@ function syncFormat() {
 document.querySelector(".f-mp4").addEventListener("click", () => {
   fmt = "mp4";
   chrome.storage.sync.set({ defaultFormat: "mp4" });
-  $("defaultFormat").value = "mp4";
   syncFormat();
 });
 document.querySelector(".f-mp3").addEventListener("click", () => {
   fmt = "mp3";
   chrome.storage.sync.set({ defaultFormat: "mp3" });
-  $("defaultFormat").value = "mp3";
   syncFormat();
 });
 $("qual").addEventListener("change", () => {
