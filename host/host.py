@@ -14,12 +14,16 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.request
+import zipfile
 from pathlib import Path
 
 HOST_VERSION = "1.0.0"
 HOST_NAME = "com.volatileshop.vs_yt"
+REPO_LATEST_API = "https://api.github.com/repos/VolatileShop/vs-youtube-donusturucu/releases/latest"
 
 HOST_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent
+EXT_DIR = HOST_DIR / "extension"
 
 YTDLP = HOST_DIR / "yt-dlp.exe"
 FFMPEG_DIR = HOST_DIR
@@ -101,6 +105,90 @@ def stop_process(proc) -> None:
             proc.kill()
         except Exception:
             pass
+
+
+# ---------- Eklenti otomatik guncellemesi ----------
+def _ext_version_of(manifest_path) -> str:
+    try:
+        with open(manifest_path, "r", encoding="utf-8") as f:
+            return json.load(f).get("version", "0")
+    except Exception:
+        return "0"
+
+
+def _cmpver(a: str, b: str) -> int:
+    def parts(v):
+        return [int(x) for x in re.findall(r"\d+", v)] or [0]
+    pa, pb = parts(a), parts(b)
+    while len(pa) < len(pb):
+        pa.append(0)
+    while len(pb) < len(pa):
+        pb.append(0)
+    return (pa > pb) - (pa < pb)
+
+
+def auto_update_extension() -> None:
+    """GitHub'daki en son surumu kontrol eder, eklenti klasorunu gunceller.
+    Yeni surum Chrome'un bir sonraki baslamasinda devreye girer."""
+    tmp = old = None
+    try:
+        if not EXT_DIR.is_dir():
+            return
+        local = _ext_version_of(EXT_DIR / "manifest.json")
+
+        req = urllib.request.Request(REPO_LATEST_API, headers={"User-Agent": "vs-yt-host"})
+        data = json.loads(urllib.request.urlopen(req, timeout=15).read().decode("utf-8"))
+        zip_url = None
+        for a in data.get("assets", []):
+            if a.get("name") == "extension.zip":
+                zip_url = a.get("browser_download_url")
+                break
+        if not zip_url:
+            return
+
+        req = urllib.request.Request(zip_url, headers={"User-Agent": "vs-yt-host"})
+        zip_data = urllib.request.urlopen(req, timeout=60).read()
+        import io, shutil
+        names = []
+        with zipfile.ZipFile(io.BytesIO(zip_data)) as z:
+            names = z.namelist()
+            if not any(n == "extension/manifest.json" or n.endswith("/extension/manifest.json") for n in names):
+                return
+            version = "0"
+            for n in names:
+                if n.endswith("manifest.json"):
+                    version = _ext_version_of(io.BytesIO(z.read(n)))
+                    break
+            if _cmpver(version, local) <= 0:
+                return
+
+        tmp = Path(str(EXT_DIR) + ".new")
+        old = Path(str(EXT_DIR) + ".old")
+        if tmp.exists():
+            shutil.rmtree(tmp, ignore_errors=True)
+        if old.exists():
+            shutil.rmtree(old, ignore_errors=True)
+        with zipfile.ZipFile(io.BytesIO(zip_data)) as z:
+            for n in names:
+                if not n.endswith("/"):
+                    z.extract(n, tmp)
+        new_ext = tmp / "extension"
+        if not (new_ext / "manifest.json").is_file():
+            new_ext = tmp
+
+        os.rename(EXT_DIR, old)
+        try:
+            os.rename(new_ext, EXT_DIR)
+        except OSError:
+            os.rename(old, EXT_DIR)  # klasor kilitli olabilir; geri al
+            shutil.rmtree(tmp, ignore_errors=True)
+            return
+        shutil.rmtree(old, ignore_errors=True)
+        shutil.rmtree(tmp, ignore_errors=True)
+    except Exception:
+        if tmp and tmp.exists():
+            import shutil
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 def stream_reader(stream, sink):
@@ -267,6 +355,8 @@ def safe_handle(fn, msg) -> None:
 
 def main() -> None:
     send({"type": "hello", "version": HOST_VERSION})
+    # Eklenti guncellemesini arka planda kontrol et
+    threading.Thread(target=auto_update_extension, daemon=True).start()
     while True:
         msg = read_message()
         if msg is None:

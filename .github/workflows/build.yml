@@ -57,12 +57,14 @@ jobs:
 
       - name: Kurulum paketini olustur
         run: |
-          New-Item -ItemType Directory -Force build\package\host, build\package\scripts, build\pages | Out-Null
+          New-Item -ItemType Directory -Force build\package\host, build\package\scripts, build\package\extension, build\pages | Out-Null
           Copy-Item dist\vs-yt-host\* build\package\host\ -Recurse -Force
           Copy-Item build\yt-dlp.exe, build\ffmpeg.exe build\package\host\
+          Copy-Item extension\* build\package\extension\ -Recurse -Force
           Copy-Item scripts\KURULUM.bat, scripts\KALDIR.bat build\package\
           Copy-Item scripts\kurulum.ps1, scripts\kaldir.ps1 build\package\scripts\
           Compress-Archive -Path build\package\* -DestinationPath build\VS-Youtube-Donusturucu.zip -Force
+          Compress-Archive -Path extension -DestinationPath build\extension.zip -Force
 
       - name: updates.xml olustur
         run: |
@@ -90,7 +92,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: build/VS-Youtube-Donusturucu.zip
+          files: |
+            build/VS-Youtube-Donusturucu.zip
+            build/extension.zip
           generate_release_notes: true
 
       - name: GitHub Pages'e yayinla (v* etiketlerinde)

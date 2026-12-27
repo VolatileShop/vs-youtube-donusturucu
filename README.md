@@ -14,14 +14,17 @@ Hiçbir sunucu kullanılmaz; video doğrudan YouTube'dan sizin bilgisayarınıza
 ## Kurulum
 
 1. [Releases](https://github.com/VolatileShop/vs-youtube-donusturucu/releases) sayfasından `VS-Youtube-Donusturucu.zip` dosyasını indirin ve bir klasöre çıkartın.
-2. Çıkarttığınız klasördeki **`KURULUM.bat`** dosyasına **çift tıklayın** — PowerShell penceresi açılır, yönetici izni sorulur (**UAC penceresinde Evet** deyin) ve kurulum otomatik tamamlanır. (Elle çalıştırmak isterseniz: `scripts\kurulum.ps1`)
-3. **Chrome'u tamamen kapatıp yeniden açın.** Eklenti otomatik yüklenecek.
+2. Çıkarttığınız klasördeki **`KURULUM.bat`** dosyasına **çift tıklayın** — yönetici izni gerekmez, kurulum otomatik tamamlanır ve Chrome'da `chrome://extensions` sayfası açılır.
+3. Açılan sayfada **tek seferlik** bu adımları yapın:
+   - Sağ üstteki **Geliştirici modu** anahtarını açın
+   - **Paketlenmemiş öğe yükle** düğmesine tıklayıp şu klasörü seçin: `%LOCALAPPDATA%\VS Youtube Donusturucu\extension`
+4. YouTube'da bir video açın — sağ altta **"VS İndir"** paneli çıkacak.
 
-Eklenti otomatik güncellenir: yeni sürüm yayınlandığında Chrome onu kendi kendine günceller.
+**Güncellemeler:** Yerel yardımcı uygulama yeni sürümleri GitHub'dan otomatik indirir; eklenti güncellemesi Chrome'un bir sonraki açılışında devreye girer. Yardımcı uygulama güncellemesi için `KURULUM.bat`'ı tekrar çalıştırmak yeterli.
 
 ### Kaldırma
 
-Klasördeki **`KALDIR.bat`** dosyasına çift tıklayın ve Chrome'u yeniden başlatın.
+Klasördeki **`KALDIR.bat`** dosyasına çift tıklayın, ardından `chrome://extensions` sayfasından eklentiyi kaldırın.
 
 ## Sıkça sorulanlar
 
